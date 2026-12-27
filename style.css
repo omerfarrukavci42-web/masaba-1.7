@@ -1,0 +1,227 @@
+/* MasaBaşı v17 — Tam Ekran Floating Top Bar + Tekil Dinamik Görseller */
+body { background-color: #171211; color: #EBE0DE; font-family: 'Hanken Grotesk', sans-serif; }
+.tabular-nums { font-variant-numeric: tabular-nums; }
+.glow-gift { box-shadow: 0 0 20px rgba(230, 194, 128, 0.14); }
+
+.material-symbols-outlined {
+  display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+  box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+}
+
+/* TÜM ANİMASYONLARI TEK TUŞLA DURDURMA */
+body.animations-paused *,
+body.animations-paused *::before,
+body.animations-paused *::after {
+  animation-play-state: paused !important;
+}
+
+/* Floating Top Bar Pill Kutucukları */
+.fs-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  background: rgba(36, 30, 29, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 12px;
+  font-weight: 600;
+  color: #EBE0DE;
+  white-space: nowrap;
+  transition: all 0.18s ease;
+}
+
+/* TAM EKRAN MODU (Seçili sahne %100 tüm ekranı kaplar) */
+.stage-fullscreen {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 9999 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  border-radius: 0 !important;
+  border: none !important;
+  margin: 0 !important;
+}
+.stage-fullscreen img {
+  height: 100vh !important;
+  width: 100vw !important;
+  object-fit: cover !important;
+}
+.stage-fullscreen > div:first-child {
+  height: 100vh !important;
+}
+.stage-fullscreen .stage-normal-controls {
+  display: none !important;
+}
+
+/* Masa Hotspot Stili */
+.desk-hotspot-empty {
+  background: rgba(23, 18, 17, 0.62);
+  border: 1px dashed rgba(235, 224, 222, 0.35);
+  color: rgba(235, 224, 222, 0.78);
+  backdrop-filter: blur(4px);
+}
+.desk-hotspot-empty:hover {
+  background: rgba(232, 111, 82, 0.88);
+  border-color: #FFB4A3;
+  color: #1F0500;
+}
+.desk-hotspot-filled {
+  background: rgba(23, 18, 17, 0.84);
+  border: 1.5px solid #5CDACB;
+  box-shadow: 0 0 18px rgba(92, 218, 203, 0.35);
+  backdrop-filter: blur(6px);
+}
+
+/* Ortam ve Manzara Animasyonları */
+@keyframes ambientPulse {
+  0%, 100% { background: radial-gradient(circle at 50% 45%, rgba(230,194,128,0.05), transparent 65%); }
+  50% { background: radial-gradient(circle at 50% 45%, rgba(230,194,128,0.14), transparent 68%); }
+}
+.scene-overlay-ambient { animation: ambientPulse 4.5s ease-in-out infinite; }
+
+@keyframes floatSteam {
+  0% { opacity: 0; transform: translateY(6px) scaleX(1); }
+  45% { opacity: 0.65; }
+  100% { opacity: 0; transform: translateY(-28px) scaleX(1.3); }
+}
+.steam-puff { animation: floatSteam 2.6s ease-out infinite; }
+
+@keyframes rainDrop {
+  0% { transform: translateY(-40px) translateX(0); opacity: 0; }
+  20% { opacity: 0.7; }
+  100% { transform: translateY(560px) translateX(-45px); opacity: 0.15; }
+}
+.rain-streak { animation: rainDrop 1.05s linear infinite; }
+
+@keyframes snowDrift {
+  0% { transform: translateY(-20px) translateX(0); opacity: 0; }
+  15% { opacity: 0.9; }
+  50% { transform: translateY(250px) translateX(22px); }
+  100% { transform: translateY(540px) translateX(-14px); opacity: 0.1; }
+}
+.snow-flake { animation: snowDrift 6.5s linear infinite; }
+
+@keyframes twinkleStar {
+  0%, 100% { opacity: 0.25; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+.star-dot { animation: twinkleStar 3.2s ease-in-out infinite; }
+
+@keyframes glideBird {
+  0% { transform: translateX(-80px) translateY(0px); opacity: 0; }
+  10% { opacity: 0.75; }
+  50% { transform: translateX(42vw) translateY(-16px); }
+  90% { opacity: 0.75; }
+  100% { transform: translateX(85vw) translateY(6px); opacity: 0; }
+}
+.bird-glide { animation: glideBird 16s linear infinite; }
+
+@keyframes floatDust {
+  0% { transform: translateY(0px) translateX(0px); opacity: 0; }
+  30% { opacity: 0.7; }
+  100% { transform: translateY(-60px) translateX(35px); opacity: 0; }
+}
+.dust-mote { animation: floatDust 7s ease-in-out infinite; }
+
+@keyframes fadeInUp {
+  0% { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in { animation: fadeInUp 0.45s ease-out; }
+
+
+/* === MASA ÜSTÜ DİJİTAL KRONOMETRE / POMODORO SAATİ === */
+.desk-clock-widget {
+  position: absolute;
+  bottom: 11%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(15, 12, 10, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 204, 128, 0.35);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55), 0 0 18px rgba(255, 179, 71, 0.15);
+  border-radius: 14px;
+  padding: 6px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 15;
+  pointer-events: auto;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.desk-clock-widget:hover {
+  transform: translateX(-50%) scale(1.03);
+}
+.desk-clock-mode {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 209, 128, 0.9);
+  line-height: 1;
+  margin-bottom: 2px;
+}
+.desk-clock-time {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: clamp(18px, 3vw, 28px);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #ffe8b3;
+  text-shadow: 0 0 12px rgba(255, 183, 77, 0.45);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.desk-clock-controls {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+}
+.desk-clock-btn {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.desk-clock-btn:hover {
+  background: rgba(255, 183, 77, 0.28);
+}
+
+/* Grup odası hover tooltip */
+.group-member-hotspot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 14%;
+  height: 44%;
+  border-radius: 16px;
+  cursor: pointer;
+  z-index: 12;
+}
+.group-member-tooltip {
+  position: absolute;
+  bottom: 102%;
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  background: rgba(15, 18, 25, 0.92);
+  border: 1px solid rgba(255, 204, 128, 0.4);
+  color: #fff;
+  padding: 6px 10px;
+  border-radius: 10px;
+  white-space: nowrap;
+  font-size: 11px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+}
+.group-member-hotspot:hover .group-member-tooltip,
+.group-member-hotspot:active .group-member-tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}

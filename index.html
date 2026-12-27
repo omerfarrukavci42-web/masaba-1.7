@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MasaBaşı — Canlı Ortak Çalışma Odası (v17)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'primary': '#FFB4A3',
+            'on-primary': '#621000',
+            'primary-container': '#E86F52',
+            'on-primary-container': '#1F0500',
+            'secondary': '#E6C280',
+            'tertiary': '#5CDACB',
+            'tertiary-container': '#006A62',
+            'on-tertiary-container': '#B3FFF4',
+            'error': '#FFB4AB',
+            'surface': '#171211',
+            'surface-container-low': '#201A19',
+            'surface-container': '#241E1D',
+            'surface-container-high': '#2F2927',
+            'surface-container-highest': '#3A3332',
+            'on-surface': '#EBE0DE',
+            'on-surface-variant': '#DEC0B9',
+            'outline': '#A58B85',
+            'outline-variant': '#57423D',
+          },
+          fontFamily: {
+            'display': ['"Outfit"', 'sans-serif'],
+            'headline': ['"Outfit"', 'sans-serif'],
+            'body': ['"Hanken Grotesk"', 'sans-serif'],
+            'mono': ['"Reddit Mono"', 'monospace'],
+          },
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Hanken+Grotesk:wght@400;500;600&family=Reddit+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=17" />
+</head>
+<body class="bg-surface text-on-surface min-h-screen antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <!-- GİRİŞ VE KVKK ONAY EKRANI -->
+  <div id="auth-screen" class="fixed inset-0 z-50 bg-surface flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl bg-surface-container border border-outline-variant p-6 sm:p-8 flex flex-col gap-6 shadow-2xl">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-primary-container text-on-primary-container flex items-center justify-center font-bold">
+          <span class="material-symbols-outlined text-2xl">desk</span>
+        </div>
+        <div>
+          <h1 class="font-headline text-2xl font-bold text-on-surface leading-tight">MasaBaşı <span class="text-xs font-mono text-secondary ml-1">v17</span></h1>
+          <p class="text-xs text-on-surface-variant">Yakın Arkadaş Çalışma Odası</p>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-surface-container-low border border-outline-variant p-4 flex flex-col gap-2 text-xs text-on-surface-variant leading-relaxed">
+        <div class="flex items-center gap-1.5 text-secondary font-semibold">
+          <span class="material-symbols-outlined text-[16px]">shield</span>
+          <span>KVKK ve Gizlilik Aydınlatma Özeti</span>
+        </div>
+        <p>Giriş yaptığınızda; Google hesabınızdan alınan görünen adınız, hesap kimliğiniz (UID), seçtiğiniz karakter, toplam çalışma süreniz ve masa ödülleriniz Firebase veritabanında saklanır.</p>
+      </div>
+
+      <label class="flex items-start gap-3 cursor-pointer select-none">
+        <input id="kvkk-checkbox" type="checkbox" onchange="toggleLoginButton()" class="mt-0.5 rounded bg-surface-container-high border-outline-variant text-primary-container focus:ring-primary-container" />
+        <span class="text-xs text-on-surface leading-snug">Yukarıdaki KVKK ve gizlilik bilgilendirmesini okudum, kabul ediyorum.</span>
+      </label>
+
+      <button id="google-login-btn" onclick="signInWithGoogle()" disabled class="w-full py-3 px-4 rounded-full bg-surface-container-highest text-outline border border-outline-variant font-semibold text-sm flex items-center justify-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+        <span class="material-symbols-outlined text-[20px]">login</span>
+        <span>Google ile Giriş Yap</span>
+      </button>
+      <p id="auth-error-msg" class="text-xs text-error text-center hidden"></p>
+    </div>
+  </div>
+
+  <!-- KARAKTER SEÇİM MODALI -->
+  <div id="char-modal" class="hidden fixed inset-0 z-[10001] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl bg-surface-container border border-outline-variant p-6 flex flex-col gap-5 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-headline text-xl font-bold">Karakterini Seç</h3>
+          <p class="text-xs text-on-surface-variant mt-0.5">Seçtiğin karakter masanda ve mola alanında görünecek.</p>
+        </div>
+        <button onclick="closeCharModal()" class="w-8 h-8 rounded-full hover:bg-surface-container-high flex items-center justify-center text-outline">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        <button onclick="selectCharacter('male')" class="rounded-2xl bg-surface-container-low hover:bg-surface-container-high border border-outline-variant hover:border-primary-container p-5 flex flex-col items-center gap-3 transition-all">
+          <span class="text-5xl">🧑‍🎓</span>
+          <span class="font-headline font-semibold text-sm">Erkek Öğrenci</span>
+          <span class="px-3 py-1 rounded-full bg-primary-container text-on-primary-container text-xs font-semibold">Seç</span>
+        </button>
+        <button onclick="selectCharacter('female')" class="rounded-2xl bg-surface-container-low hover:bg-surface-container-high border border-outline-variant hover:border-primary-container p-5 flex flex-col items-center gap-3 transition-all">
+          <span class="text-5xl">👩‍🎓</span>
+          <span class="font-headline font-semibold text-sm">Kız Öğrenci</span>
+          <span class="px-3 py-1 rounded-full bg-primary-container text-on-primary-container text-xs font-semibold">Seç</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANA UYGULAMA -->
+  <div id="app" class="hidden min-h-screen flex flex-col lg:flex-row">
+    <!-- Sol Menü -->
+    <aside class="hidden lg:flex w-64 shrink-0 bg-surface-container-low border-r border-outline-variant p-6 flex-col justify-between sticky top-0 h-screen">
+      <div class="flex flex-col gap-6">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center font-bold">
+            <span class="material-symbols-outlined">desk</span>
+          </div>
+          <div>
+            <h1 class="font-headline text-lg font-bold text-on-surface leading-tight">MasaBaşı <span class="text-[10px] font-mono text-secondary">v17</span></h1>
+            <span id="sync-status-badge" class="text-[11px] text-secondary flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span> Bağlanıyor...
+            </span>
+          </div>
+        </div>
+
+        <nav class="flex flex-col gap-1.5">
+          <button onclick="switchTab('rooms')" id="nav-rooms" class="nav-btn w-full px-4 py-2.5 rounded-xl flex items-center justify-between text-sm font-semibold transition-colors">
+            <span class="flex items-center gap-2.5"><span class="material-symbols-outlined text-[20px]">meeting_room</span> Odalar Lobisi</span>
+          </button>
+          <button onclick="switchTab('active-room')" id="nav-active-room" class="nav-btn w-full px-4 py-2.5 rounded-xl flex items-center justify-between text-sm font-semibold transition-colors">
+            <span class="flex items-center gap-2.5"><span class="w-2 h-2 rounded-full bg-tertiary"></span> <span id="sidebar-room-name">Kütüphane 304</span></span>
+            <span id="sidebar-room-count" class="font-mono text-xs text-secondary tabular-nums">0/5</span>
+          </button>
+          <button onclick="switchTab('solo')" id="nav-solo" class="nav-btn w-full px-4 py-2.5 rounded-xl flex items-center justify-between text-sm font-semibold transition-colors">
+            <span class="flex items-center gap-2.5"><span class="material-symbols-outlined text-primary text-[20px]">landscape</span> Bireysel Manzaralar</span>
+          </button>
+          <button onclick="switchTab('break')" id="nav-break" class="nav-btn w-full px-4 py-2.5 rounded-xl flex items-center justify-between text-sm font-semibold transition-colors">
+            <span class="flex items-center gap-2.5"><span class="material-symbols-outlined text-secondary text-[20px]">local_cafe</span> Mola &amp; Kedi</span>
+          </button>
+          <button onclick="switchTab('rewards')" id="nav-rewards" class="nav-btn w-full px-4 py-2.5 rounded-xl flex items-center justify-between text-sm font-semibold transition-colors">
+            <span class="flex items-center gap-2.5"><span class="material-symbols-outlined text-secondary text-[20px]">redeem</span> Ödül Vitrini</span>
+            <span id="sidebar-reward-count" class="font-mono text-xs text-tertiary tabular-nums">0/5</span>
+          </button>
+        </nav>
+
+        <div class="flex flex-col gap-3">
+          <span class="text-xs font-medium text-outline px-1">Şu An Çalışanlar</span>
+          <ul id="sidebar-online-list" class="flex flex-col gap-2"></ul>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2.5">
+        <button onclick="toggleAnimations()" id="anim-toggle-btn" class="w-full py-2 px-3 rounded-full bg-surface-container hover:bg-surface-container-high border border-outline-variant text-xs font-semibold flex items-center justify-center gap-2 transition-colors">
+          <span class="material-symbols-outlined text-[16px]" id="anim-toggle-icon">pause_circle</span>
+          <span id="anim-toggle-label">Animasyonları Durdur</span>
+        </button>
+        <button onclick="copyInviteLink()" class="w-full py-2 px-3 rounded-full bg-surface-container-high hover:bg-surface-container-highest border border-outline-variant text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors">
+          <span class="material-symbols-outlined text-[16px]">link</span>
+          <span class="invite-label">Daveti Kopyala</span>
+        </button>
+        <button onclick="signOutUser()" class="w-full py-2 px-3 rounded-full bg-transparent hover:bg-surface-container border border-outline-variant/60 text-xs text-on-surface-variant flex items-center justify-center gap-1.5 transition-colors">
+          <span class="material-symbols-outlined text-[16px]">logout</span> Çıkış Yap
+        </button>
+      </div>
+    </aside>
+
+    <!-- Mobil Üst Başlık -->
+    <header class="lg:hidden sticky top-0 z-40 bg-surface-container-low/95 backdrop-blur border-b border-outline-variant px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-primary-container text-on-primary-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px]">desk</span>
+        </div>
+        <div>
+          <span class="font-headline font-bold text-base block leading-none">MasaBaşı v17</span>
+          <span id="mobile-sync-text" class="text-[10px] text-secondary">Bağlanıyor...</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button onclick="toggleAnimations()" aria-label="Animasyonları Durdur/Başlat" class="w-8 h-8 rounded-full bg-surface-container-high border border-outline-variant flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px]" id="mobile-anim-icon">pause_circle</span>
+        </button>
+        <button onclick="openCharModal()" aria-label="Karakter Seç" class="w-8 h-8 rounded-full bg-surface-container-high border border-outline-variant flex items-center justify-center text-sm" id="mobile-char-icon">🧑‍🎓</button>
+        <button onclick="signOutUser()" aria-label="Çıkış Yap" class="w-8 h-8 rounded-full bg-surface-container-high border border-outline-variant flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px]">logout</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Ana İçerik -->
+    <main class="flex-1 p-4 sm:p-6 lg:p-10 pb-28 lg:pb-10 max-w-6xl w-full mx-auto flex flex-col gap-6">
+      <div class="rounded-2xl bg-surface-container-low border border-outline-variant p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <button onclick="openCharModal()" class="w-12 h-12 rounded-2xl bg-primary-container/20 border border-primary-container/50 flex items-center justify-center text-2xl hover:scale-105 transition-transform" id="user-char-badge">🧑‍🎓</button>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="user-display-name" class="font-headline font-semibold text-base">Sen</span>
+              <button onclick="changeUserName()" class="text-xs text-primary hover:underline">İsim Değiştir</button>
+              <span class="text-outline-variant">·</span>
+              <button onclick="openCharModal()" class="text-xs text-secondary hover:underline">Karakter Seç</button>
+            </div>
+            <p class="text-xs text-on-surface-variant">Toplam kayıtlı süren: <span id="topbar-total-time" class="font-mono text-tertiary font-semibold tabular-nums">00:00:00</span></p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container border border-outline-variant text-xs">
+            <span class="material-symbols-outlined text-[15px] text-tertiary">hourglass_top</span>
+            <select id="pomo-mode-select" onchange="setPomodoroMode(this.value)" class="bg-transparent border-0 text-xs font-semibold text-on-surface focus:ring-0 py-0 pl-0 pr-5 cursor-pointer">
+              <option value="free">Serbest Sayaç</option>
+              <option value="25">25/5 Pomodoro</option>
+              <option value="50">50/10 Derin Odak</option>
+            </select>
+            <span id="pomo-clock-label" class="font-mono text-tertiary font-semibold tabular-nums hidden">25:00</span>
+          </div>
+          <button onclick="switchTab('break')" class="px-4 py-2 rounded-full bg-surface-container-high hover:bg-surface-container-highest border border-outline-variant text-xs font-semibold flex items-center gap-1.5 transition-colors">
+            <span class="material-symbols-outlined text-[16px]">local_cafe</span> Mola Ver
+          </button>
+          <button id="global-study-btn" onclick="handleStudyClick()" class="px-5 py-2 rounded-full bg-primary-container hover:bg-primary hover:text-on-primary text-on-primary-container text-sm font-semibold flex items-center gap-2 transition-colors">
+            <span class="material-symbols-outlined text-[18px]" id="global-study-icon">play_arrow</span>
+            <span id="global-study-label">Masaya Otur</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- SEKME 1: ODALAR LOBİSİ -->
+      <section id="tab-rooms" class="flex flex-col gap-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold">Odalar Lobisi</h2>
+            <p class="text-sm text-on-surface-variant mt-1">Tüm grup odaları 5 masalıktır. İçerideki kişi sayısına göre tekil yüksek kaliteli oda görseli otomatik güncellenir.</p>
+          </div>
+          <button onclick="createNewRoom()" class="px-4 py-2.5 rounded-full bg-surface-container-high hover:bg-surface-container-highest border border-outline-variant text-sm font-semibold flex items-center gap-2 self-start">
+            <span class="material-symbols-outlined text-[18px]">add</span> Yeni Oda Kur
+          </button>
+        </div>
+        <div id="rooms-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+      </section>
+
+      <!-- SEKME 2: AKTİF GRUP ODASI (TEKİL DİNAMİK DOLULUK GÖRSELİ + TAM EKRAN FLOATING BAR) -->
+      <section id="tab-active-room" class="hidden flex flex-col gap-5">
+        <div id="group-stage" class="relative rounded-3xl border border-outline-variant overflow-hidden shadow-2xl bg-black">
+          <img id="room-bg-img" src="assets/assets/group/1/group_03.png" alt="Oda arka planı" class="w-full h-[380px] sm:h-[520px] object-cover" />
+          <div class="absolute inset-0 pointer-events-none scene-overlay-ambient"></div>
+
+          <!-- 5 Masa Noktası (Sadece dolu olan aktif parlar) -->
+          <div id="room-desk-hotspots" class="absolute inset-0"></div>
+
+          <!-- Normal Mod Üst Sağ Kontroller -->
+          <div class="stage-normal-controls absolute top-4 right-4 z-20 flex items-center gap-2">
+            <button onclick="enterFullscreenStage('group-stage')" class="px-3 py-1.5 rounded-full bg-black/70 hover:bg-primary-container backdrop-blur border border-white/15 text-xs font-semibold flex items-center gap-1.5 transition-colors">
+              <span class="material-symbols-outlined text-[16px]">fullscreen</span>
+              <span>Tam Ekran</span>
+            </button>
+            <button onclick="switchTab('rooms')" class="px-3 py-1.5 rounded-full bg-black/70 hover:bg-surface-container-high backdrop-blur border border-white/15 text-xs font-semibold flex items-center gap-1.5 transition-colors">
+              <span class="material-symbols-outlined text-[16px]">arrow_back</span> Odalar
+            </button>
+          </div>
+
+          <!-- Alt Bilgi Barı -->
+          <div class="stage-normal-controls absolute bottom-0 inset-x-0 p-5 bg-gradient-to-t from-black/85 via-black/40 to-transparent flex flex-col sm:flex-row sm:items-end justify-between gap-3 pointer-events-none">
+            <div>
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <span id="room-theme-emoji" class="text-2xl">📚</span>
+                <h2 id="room-title" class="font-display text-2xl sm:text-3xl font-bold drop-shadow">Kütüphane 304</h2>
+                <span id="room-capacity-badge" class="px-2.5 py-0.5 rounded-full bg-tertiary-container text-on-tertiary-container text-xs font-mono font-semibold tabular-nums">0 / 5 Masa</span>
+              </div>
+              <p id="room-theme-desc" class="text-sm text-on-surface-variant mt-1 drop-shadow">Sıcak ahşap masalar, loş lamba ışığı ve tam sessizlik.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SEKME 3: BİREYSEL MANZARALI ODALAR (ALT ŞERİTSİZ + TAM EKRAN FLOATING BAR) -->
+      <section id="tab-solo" class="hidden flex flex-col gap-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold">Bireysel Manzara Odaları</h2>
+            <p class="text-sm text-on-surface-variant mt-0.5">Sadece seçtiğin tekil manzara görünür. Alt kısımda küçük fotoğraf şeridi yok.</p>
+          </div>
+          <select id="solo-scene-select" onchange="selectSoloScene(this.value)" class="rounded-full bg-surface-container-high border border-outline-variant text-sm font-semibold px-4 py-2 text-on-surface focus:ring-primary-container focus:border-primary-container"></select>
+        </div>
+
+        <div id="solo-stage" class="relative rounded-3xl border border-outline-variant bg-black overflow-hidden shadow-2xl">
+          <div class="relative w-full h-[380px] sm:h-[520px] overflow-hidden">
+            <img id="solo-bg-img" src="assets/campus.jpg" alt="Manzara arka planı" class="w-full h-full object-cover" />
+            <div id="solo-overlay-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+
+            <!-- Normal Mod Üst Sağ Kontroller -->
+            <div class="stage-normal-controls absolute top-4 right-4 z-20 flex items-center gap-2">
+              <div class="px-3 py-1.5 rounded-full bg-black/70 backdrop-blur border border-white/15 flex items-center gap-2 text-xs font-mono">
+                <span class="w-2 h-2 rounded-full" id="solo-live-dot"></span>
+                <span id="solo-live-timer" class="tabular-nums">00:00:00</span>
+              </div>
+              <button onclick="toggleAnimations()" class="w-8 h-8 rounded-full bg-black/70 hover:bg-primary-container backdrop-blur border border-white/15 flex items-center justify-center transition-colors" title="Animasyonları Durdur / Başlat">
+                <span class="material-symbols-outlined text-[18px]" id="solo-anim-icon">pause_circle</span>
+              </button>
+              <button onclick="enterFullscreenStage('solo-stage')" class="px-3 py-1.5 rounded-full bg-black/70 hover:bg-primary-container backdrop-blur border border-white/15 text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                <span class="material-symbols-outlined text-[16px]">fullscreen</span>
+                <span>Tam Ekran</span>
+              </button>
+            </div>
+
+            <!-- Masaya Oturunca Beliren Karakter Rozeti -->
+            <div id="solo-char-overlay" class="hidden absolute bottom-20 left-5 px-4 py-2.5 rounded-2xl bg-black/75 backdrop-blur border border-secondary/50 flex items-center gap-3 animate-fade-in">
+              <span class="text-3xl" id="solo-char-emoji">🧑‍🎓</span>
+              <div>
+                <span class="text-sm font-semibold block leading-none" id="solo-char-text">Odaklanıyor</span>
+                <span class="text-[11px] text-secondary">Masa #1 Dolu</span>
+              </div>
+            </div>
+
+            <!-- Alt Bilgi Barı -->
+            <div class="stage-normal-controls absolute bottom-0 inset-x-0 p-5 bg-gradient-to-t from-black/85 via-black/40 to-transparent flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+              <div>
+                <h3 id="solo-scene-title" class="font-headline font-bold text-xl">Kampüs Gece</h3>
+                <p id="solo-scene-desc" class="text-xs text-on-surface-variant">Sakin kampüs ışıkları, yıldızlı gece gökyüzü ve sıcak lamba parıltısı.</p>
+              </div>
+              <button onclick="handleStudyClick()" class="px-5 py-2 rounded-full bg-primary-container hover:bg-primary hover:text-on-primary text-on-primary-container text-sm font-semibold flex items-center gap-2 self-start sm:self-auto transition-colors">
+                <span class="material-symbols-outlined text-[18px]" id="solo-study-icon">play_arrow</span>
+                <span id="solo-study-label">Bu Manzarada Çalış</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SEKME 4: MOLA ALANI & KEDİ SEVME -->
+      <section id="tab-break" class="hidden flex flex-col gap-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold">Mola Alanı &amp; Kedi Köşesi</h2>
+            <p class="text-sm text-on-surface-variant mt-1">İstediğin alana tıkla, karakterin yürüyerek oraya geçsin. Kediyi sevmeyi unutma!</p>
+          </div>
+          <button onclick="switchTab('active-room')" class="px-4 py-2 rounded-full bg-primary-container text-on-primary-container text-xs font-semibold flex items-center gap-1.5 self-start">
+            <span class="material-symbols-outlined text-[16px]">desk</span> Çalışmaya Dön
+          </button>
+        </div>
+
+        <div id="break-stage" class="relative rounded-3xl border border-outline-variant overflow-hidden shadow-2xl bg-black">
+          <img src="assets/break_area.jpg" alt="Mola alanı" class="w-full h-[380px] sm:h-[520px] object-cover" />
+          <div class="absolute inset-0 bg-black/15 pointer-events-none"></div>
+
+          <button onclick="enterFullscreenStage('break-stage')" class="stage-normal-controls absolute top-4 right-4 z-20 px-3 py-1.5 rounded-full bg-black/70 hover:bg-primary-container backdrop-blur border border-white/15 text-xs font-semibold flex items-center gap-1.5 transition-colors">
+            <span class="material-symbols-outlined text-[16px]">fullscreen</span>
+            <span>Tam Ekran</span>
+          </button>
+
+          <div id="break-avatar" class="absolute transition-all duration-1000 ease-in-out flex flex-col items-center -translate-x-1/2 -translate-y-1/2 pointer-events-none" style="left: 48%; top: 72%;">
+            <span id="break-avatar-bubble" class="px-2.5 py-0.5 rounded-full bg-black/75 border border-secondary/40 text-[11px] font-semibold mb-1 whitespace-nowrap">Kedi seviyor ❤️</span>
+            <span id="break-avatar-emoji" class="text-4xl drop-shadow-lg">🧑‍🎓</span>
+          </div>
+
+          <button onclick="moveBreakSpot('coffee', 22, 55, 'Kahve alıyor ☕')" class="absolute left-[18%] top-[48%] px-3 py-1.5 rounded-full bg-black/70 hover:bg-primary-container text-xs font-semibold border border-white/20 backdrop-blur transition-colors">☕ Kahve Barı</button>
+          <button onclick="moveBreakSpot('cat', 48, 72, 'Kedi seviyor 🐾')" class="absolute left-[42%] top-[66%] px-3 py-1.5 rounded-full bg-black/70 hover:bg-primary-container text-xs font-semibold border border-white/20 backdrop-blur transition-colors">🐾 Kedi Sev</button>
+          <button onclick="moveBreakSpot('chair', 50, 44, 'Koltukta dinleniyor 💤')" class="absolute left-[44%] top-[36%] px-3 py-1.5 rounded-full bg-black/70 hover:bg-primary-container text-xs font-semibold border border-white/20 backdrop-blur transition-colors">🛋️ Koltuk</button>
+          <button onclick="moveBreakSpot('window', 76, 46, 'Manzaraya bakıyor 🪟')" class="absolute left-[70%] top-[38%] px-3 py-1.5 rounded-full bg-black/70 hover:bg-primary-container text-xs font-semibold border border-white/20 backdrop-blur transition-colors">🪟 Pencere</button>
+        </div>
+      </section>
+
+      <!-- SEKME 5: ÖDÜL VİTRİNİ -->
+      <section id="tab-rewards" class="hidden flex flex-col gap-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold">Ödül ve Hediye Vitrini</h2>
+            <p class="text-sm text-on-surface-variant mt-1">Çalıştığın saat arttıkça masanı süsleyen özel hediyeler hesabına kalıcı olarak kaydedilir.</p>
+          </div>
+          <button onclick="switchTab('active-room')" class="px-5 py-2.5 rounded-full bg-primary-container text-on-primary-container text-sm font-semibold flex items-center gap-2 self-start">
+            <span class="material-symbols-outlined text-[18px]">desk</span> Odaya Dön
+          </button>
+        </div>
+        <div class="rounded-2xl bg-surface-container-low border border-outline-variant p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div>
+            <span class="text-xs text-on-surface-variant block mb-1">Toplam Kayıtlı Süren</span>
+            <span id="rewards-total-time" class="font-mono text-3xl font-bold text-tertiary tabular-nums">00:00:00</span>
+          </div>
+          <div>
+            <span class="text-xs text-on-surface-variant block mb-1">Açılan Masa Hediyeleri</span>
+            <span id="rewards-unlocked-ratio" class="font-mono text-3xl font-bold text-secondary tabular-nums">0 / 5</span>
+          </div>
+          <div>
+            <span class="text-xs text-on-surface-variant block mb-1">Sıradaki Özel Hediye</span>
+            <span id="rewards-next-text" class="font-headline font-semibold text-base text-on-surface">Sıcak Masa Lambası</span>
+          </div>
+        </div>
+        <div id="gifts-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        <div class="flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-headline text-xl font-semibold">Yakın Arkadaş Özel Ödülleri</h3>
+            <button onclick="addCustomFriendReward()" class="text-xs font-semibold text-primary hover:underline flex items-center gap-1">
+              <span class="material-symbols-outlined text-[16px]">add_circle</span> Ödül Ekle
+            </button>
+          </div>
+          <div id="friend-rewards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobil Alt Menü -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-surface-container-low/95 backdrop-blur border-t border-outline-variant px-2 py-2 grid grid-cols-5 gap-1">
+      <button onclick="switchTab('rooms')" id="mnav-rooms" class="mnav-btn flex flex-col items-center py-1.5 rounded-xl text-on-surface-variant">
+        <span class="material-symbols-outlined text-[20px]">meeting_room</span><span class="text-[10px]">Odalar</span>
+      </button>
+      <button onclick="switchTab('active-room')" id="mnav-active-room" class="mnav-btn flex flex-col items-center py-1.5 rounded-xl text-on-surface-variant">
+        <span class="material-symbols-outlined text-[20px]">desk</span><span class="text-[10px]">Masa</span>
+      </button>
+      <button onclick="switchTab('solo')" id="mnav-solo" class="mnav-btn flex flex-col items-center py-1.5 rounded-xl text-on-surface-variant">
+        <span class="material-symbols-outlined text-[20px]">landscape</span><span class="text-[10px]">Manzara</span>
+      </button>
+      <button onclick="switchTab('break')" id="mnav-break" class="mnav-btn flex flex-col items-center py-1.5 rounded-xl text-on-surface-variant">
+        <span class="material-symbols-outlined text-[20px]">local_cafe</span><span class="text-[10px]">Mola</span>
+      </button>
+      <button onclick="switchTab('rewards')" id="mnav-rewards" class="mnav-btn flex flex-col items-center py-1.5 rounded-xl text-on-surface-variant">
+        <span class="material-symbols-outlined text-[20px]">redeem</span><span class="text-[10px]">Ödül</span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="toast" class="fixed bottom-20 lg:bottom-6 right-6 z-[10002] px-4 py-2.5 rounded-full bg-surface-container-highest border border-outline-variant text-sm font-medium text-on-surface shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <script src="app.js?v=17"></script>
+</body>
+</html>
